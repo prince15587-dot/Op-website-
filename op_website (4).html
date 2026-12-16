@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>OP Website - Gaming Hub</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --secondary: #ec4899;
+            --accent: #f59e0b;
+            --bg-dark: #0f172a;
+            --card-bg: rgba(30, 41, 59, 0.85);
+            --text-light: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #311042 100%);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            overflow-x: hidden;
+        }
+
+        /* Password Overlay */
+        #login-screen {
+            position: fixed;
+            inset: 0;
+            background: linear-gradient(135deg, #090d16 0%, #1a103c 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            padding: 20px;
+        }
+
+        .login-box {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            padding: 2.5rem 2rem;
+            border-radius: 24px;
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+            animation: popIn 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.9); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .login-box h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(to right, #818cf8, #f472b6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .login-box p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .input-group {
+            position: relative;
+            margin-bottom: 1rem;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 14px 45px 14px 16px;
+            border-radius: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            background: rgba(15, 23, 42, 0.8);
+            color: white;
+            font-size: 1.1rem;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .login-box input:focus {
+            border-color: var(--secondary);
+        }
+
+        .toggle-pass {
+            position: absolute;
+            right: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: var(--text-muted);
+            cursor: pointer;
+            font-size: 1.1rem;
+        }
+
+        .btn-primary {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 10px 20px -5px rgba(236, 72, 153, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 15px 25px -5px rgba(236, 72, 153, 0.6);
+        }
+
+        #error-msg {
+            color: #fb7185;
+            margin-top: 12px;
+            font-size: 0.9rem;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        /* Main Website Content */
+        #main-content {
+            display: none;
+            width: 100%;
+            max-width: 1100px;
+            padding: 20px;
+            animation: fadeIn 0.6s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header {
+            text-align: center;
+            padding: 2rem 1rem 1.5rem;
+        }
+
+        .welcome-title {
+            font-size: clamp(2rem, 5vw, 3.2rem);
+            font-weight: 800;
+            background: linear-gradient(to right, #38bdf8, #818cf8, #f472b6, #fbbf24);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.75rem;
+            letter-spacing: -0.5px;
+        }
+
+        .creator-badge {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            padding: 8px 20px;
+            border-radius: 50px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: #fde047;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Navigation Tabs */
+        .game-nav {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin: 1.5rem 0 2rem;
+        }
+
+        .nav-btn {
+            background: var(--card-bg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-light);
+            padding: 10px 18px;
+            border-radius: 14px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s ease;
+        }
+
+        .nav-btn:hover {
+            background: rgba(99, 102, 241, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .nav-btn.active {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-color: transparent;
+            box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.5);
+        }
+
+        /* Game Arena */
+        .game-container {
+            background: var(--card-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            border-radius: 24px;
+            padding: 1.5rem;
+            min-height: 450px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        .game-section {
+            display: none;
+            width: 100%;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .game-section.active {
+            display: flex;
+        }
+
+        .game-header {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            max-width: 500px;
+            margin-bottom: 1.2rem;
+            gap: 10px;
+        }
+
+        .game-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+
+        .new-game-btn {
+            background: linear-gradient(135deg, #10b981, #059669);
+            color: white;
+            border: none;
+            padding: 9px 18px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .new-game-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.5);
+        }
+
+        .status-bar {
+            background: rgba(15, 23, 42, 0.7);
+            padding: 10px 20px;
+            border-radius: 12px;
+            margin-bottom: 1.2rem;
+            font-weight: 600;
+            font-size: 1.05rem;
+            color: #fde047;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+
+        /* 1. Tic Tac Toe */
+        .ttt-board {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 320px;
+        }
+
+        .ttt-cell {
+            aspect-ratio: 1;
+            background: rgba(15, 23, 42, 0.8);
+            border: 2px solid rgba(255, 255, 255, 0.12);
+            border-radius: 16px;
+            font-size: 3rem;
+            font-weight: 800;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .ttt-cell:hover {
+            background: rgba(99, 102, 241, 0.2);
+        }
+
+        .ttt-cell.x { color: #38bdf8; }
+        .ttt-cell.o { color: #f472b6; }
+
+        /* 2. Connect Four */
+        .c4-board {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 6px;
+            background: #1d4ed8;
+            padding: 10px;
+            border-radius: 16px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.4);
+        }
+
+        .c4-cell {
+            aspect-ratio: 1;
+            background: #0f172a;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: background-color 0.25s, transform 0.2s;
+        }
+
+        .c4-cell.red {
+            background: radial-gradient(circle at 30% 30%, #ff6b6b, #dc2626);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        .c4-cell.yellow {
+            background: radial-gradient(circle at 30% 30%, #fde047, #eab308);
+            box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+        }
+
+        /* 3. Snake and Ladder */
+        .sl-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .sl-board {
+            display: grid;
+            grid-template-columns: repeat(10, 1fr);
+            width: 100%;
+            aspect-ratio: 1;
+            border: 3px solid #6366f1;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #1e293b;
+        }
+
+        .sl-cell {
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: 2px;
+            font-size: clamp(0.6rem, 2vw, 0.75rem);
+            position: relative;
+        }
+
+        .sl-cell:nth-child(even) { background: rgba(255, 255, 255, 0.03); }
+        .sl-cell.snake { background: rgba(239, 68, 68, 0.25); }
+        .sl-cell.ladder { background: rgba(16, 185, 129, 0.25); }
+
+        .sl-special {
+            font-size: clamp(0.55rem, 1.6vw, 0.7rem);
+            font-weight: bold;
+        }
+
+        .sl-tokens {
+            display: flex;
+            gap: 2px;
+            min-height: 14px;
+        }
+
+        .token {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 1.5px solid white;
+        }
+        .token.p1 { background: #38bdf8; }
+        .token.p2 { background: #f472b6; }
+
+        .dice-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .dice-btn {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .dice-display {
+            font-size: 2rem;
+            background: rgba(15, 23, 42, 0.9);
+            width: 54px;
+            height: 54px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 12px;
+            border: 2px solid #f59e0b;
+        }
+
+        /* 4. Chess */
+        .chess-board {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            width: 100%;
+            max-width: 400px;
+            aspect-ratio: 1;
+            border: 4px solid #475569;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .chess-cell {
+            aspect-ratio: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: clamp(1.5rem, 5vw, 2.3rem);
+            cursor: pointer;
+            user-select: none;
+        }
+
+        .chess-cell.light { background: #cbd5e1; color: #0f172a; }
+        .chess-cell.dark { background: #475569; color: #0f172a; }
+        .chess-cell.selected { background: #fde047 !important; }
+        .chess-cell.valid-move { box-shadow: inset 0 0 0 4px #10b981; }
+        .piece-white { color: #ffffff; text-shadow: 0 2px 3px rgba(0,0,0,0.8); }
+        .piece-black { color: #090d16; text-shadow: 0 1px 1px rgba(255,255,255,0.4); }
+
+        /* 5. Dots and Boxes */
+        .dab-board {
+            display: grid;
+            grid-template-columns: 16px 60px 16px 60px 16px 60px 16px;
+            grid-template-rows: 16px 60px 16px 60px 16px 60px 16px;
+            justify-content: center;
+            align-items: center;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 20px;
+            border-radius: 16px;
+        }
+
+        .dab-dot {
+            width: 16px;
+            height: 16px;
+            background: #f8fafc;
+            border-radius: 50%;
+            z-index: 2;
+        }
+
+        .dab-hline {
+            width: 60px;
+            height: 10px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dab-vline {
+            width: 10px;
+            height: 60px;
+            background: rgba(255, 255, 255, 0.12);
+            border-radius: 5px;
+            margin: 0 auto;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .dab-hline:hover, .dab-vline:hover { background: rgba(255, 255, 255, 0.35); }
+        .dab-line-p1 { background: #38bdf8 !important; }
+        .dab-line-p2 { background: #f472b6 !important; }
+
+        .dab-box {
+            width: 60px;
+            height: 60px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-weight: 800;
+            font-size: 1.2rem;
+            border-radius: 8px;
+        }
+        .dab-box.p1 { background: rgba(56, 189, 248, 0.3); color: #38bdf8; }
+        .dab-box.p2 { background: rgba(244, 114, 182, 0.3); color: #f472b6; }
+
+        /* 6. Memory Game */
+        .memory-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            width: 100%;
+            max-width: 360px;
+        }
+
+        .mem-card {
+            aspect-ratio: 1;
+            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            border-radius: 14px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.2rem;
+            cursor: pointer;
+            transition: transform 0.3s, background 0.3s;
+            user-select: none;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+        }
+
+        .mem-card.flipped, .mem-card.matched {
+            background: #1e293b;
+            border: 2px solid #38bdf8;
+            transform: rotateY(180deg);
+        }
+
+        .mem-card span {
+            display: none;
+            transform: rotateY(180deg);
+        }
+
+        .mem-card.flipped span, .mem-card.matched span {
+            display: block;
+        }
+
+        @media (max-width: 480px) {
+            .dab-board {
+                grid-template-columns: 14px 48px 14px 48px 14px 48px 14px;
+                grid-template-rows: 14px 48px 14px 48px 14px 48px 14px;
+            }
+            .dab-hline { width: 48px; }
+            .dab-vline { height: 48px; }
+            .dab-box { width: 48px; height: 48px; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Password Login Screen -->
+    <div id="login-screen">
+        <div class="login-box">
+            <h2>🔒 Restricted Access</h2>
+            <p>Enter the secret password to unlock the website</p>
+            <div class="input-group">
+                <input type="password" id="password-input" placeholder="Enter password..." onkeydown="if(event.key==='Enter') checkPassword()">
+                <button class="toggle-pass" onclick="togglePassVisibility()" title="Show/Hide Password">👁️</button>
+            </div>
+            <button class="btn-primary" onclick="checkPassword()">Unlock Website</button>
+            <div id="error-msg"></div>
+        </div>
+    </div>
+
+    <!-- Main Website Content -->
+    <div id="main-content">
+        <header>
+            <h1 class="welcome-title">Welcome to op website</h1>
+            <div class="creator-badge">✨ Yah website Prins ne banai hai ✨</div>
+        </header>
+
+        <!-- Game Selector Navigation -->
+        <nav class="game-nav">
+            <button class="nav-btn active" onclick="switchGame('ttt', this)">❌⭕ Tic Tac Toe</button>
+            <button class="nav-btn" onclick="switchGame('c4', this)">🔴🟡 4 in a Row</button>
+            <button class="nav-btn" onclick="switchGame('sl', this)">🐍🪜 Snake & Ladder</button>
+            <button class="nav-btn" onclick="switchGame('chess', this)">♟️ Chess</button>
+            <button class="nav-btn" onclick="switchGame('dab', this)">🟦 Dots & Boxes</button>
+            <button class="nav-btn" onclick="switchGame('mem', this)">🧠 Memory</button>
+        </nav>
+
+        <!-- Game Arena -->
+        <main class="game-container">
+            
+            <!-- 1. Tic Tac Toe -->
+            <section id="game-ttt" class="game-section active">
+                <div class="game-header">
+                    <span class="game-title">Tic Tac Toe</span>
+                    <button class="new-game-btn" onclick="initTTT()">🔄 New Game</button>
+                </div>
+                <div id="ttt-status" class="status-bar">Player X's Turn</div>
+                <div id="ttt-board" class="ttt-board"></div>
+            </section>
+
+            <!-- 2. Connect Four -->
+            <section id="game-c4" class="game-section">
+                <div class="game-header">
+                    <span class="game-title">4 in a Row</span>
+                    <button class="new-game-btn" onclick="initC4()">🔄 New Game</button>
+                </div>
+                <div id="c4-status" class="status-bar">Red Player's Turn</div>
+                <div id="c4-board" class="c4-board"></div>
+            </section>
+
+            <!-- 3. Snake and Ladder -->
+            <section id="game-sl" class="game-section">
+                <div class="game-header">
+                    <span class="game-title">Snake & Ladder</span>
+                    <button class="new-game-btn" onclick="initSL()">🔄 New Game</button>
+                </div>
+                <div id="sl-status" class="status-bar">Blue (P1) Turn - Roll the Dice!</div>
+                <div class="sl-wrapper">
+                    <div id="sl-board" class="sl-board"></div>
+                    <div class="dice-controls">
+                        <button class="dice-btn" onclick="rollSLDice()">🎲 Roll Dice</button>
+                        <div id="sl-dice" class="dice-display">🎲</div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 4. Chess -->
+            <section id="game-chess" class="game-section">
+                <div class="game-header">
+                    <span class="game-title">Chess</span>
+                    <button class="new-game-btn" onclick="initChess()">🔄 New Game</button>
+                </div>
+                <div id="chess-status" class="status-bar">White's Turn</div>
+                <div id="chess-board" class="chess-board"></div>
+            </section>
+
+            <!-- 5. Dots and Boxes -->
+            <section id="game-dab" class="game-section">
+                <div class="game-header">
+                    <span class="game-title">Dots & Boxes</span>
+                    <button class="new-game-btn" onclick="initDAB()">🔄 New Game</button>
+                </div>
+                <div id="dab-status" class="status-bar">Blue (P1): 0 | Pink (P2): 0 — Blue's Turn</div>
+                <div id="dab-board" class="dab-board"></div>
+            </section>
+
+            <!-- 6. Memory Game -->
+            <section id="game-mem" class="game-section">
+                <div class="game-header">
+                    <span class="game-title">Memory Match</span>
+                    <button class="new-game-btn" onclick="initMem()">🔄 New Game</button>
+                </div>
+                <div id="mem-status" class="status-bar">Moves: 0 | Pairs Found: 0/8</div>
+                <div id="mem-board" class="memory-grid"></div>
+            </section>
+
+        </main>
+    </div>
+
+    <script>
+        /* ================= PASSWORD LOGIC ================= */
+        function checkPassword() {
+            const input = document.getElementById('password-input').value;
+            const errorMsg = document.getElementById('error-msg');
+            if (input === 'Tommy@#₹') {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('main-content').style.display = 'block';
+                initAllGames();
+            } else {
+                errorMsg.textContent = '❌ Galat password! Dobara try karein.';
+                document.getElementById('password-input').value = '';
+            }
+        }
+
+        function togglePassVisibility() {
+            const pwd = document.getElementById('password-input');
+            pwd.type = pwd.type === 'password' ? 'text' : 'password';
+        }
+
+        /* ================= NAVIGATION ================= */
+        function switchGame(gameId, btn) {
+            document.querySelectorAll('.game-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('game-' + gameId).classList.add('active');
+            btn.classList.add('active');
+        }
+
+        function initAllGames() {
+            initTTT();
+            initC4();
+            initSL();
+            initChess();
+            initDAB();
+            initMem();
+        }
+
+        /* ================= 1. TIC TAC TOE ================= */
+        let tttState = Array(9).fill('');
+        let tttTurn = 'X';
+        let tttActive = true;
+
+        function initTTT() {
+            tttState = Array(9).fill('');
+            tttTurn = 'X';
+            tttActive = true;
+            document.getElementById('ttt-status').textContent = "Player X's Turn";
+            const board = document.getElementById('ttt-board');
+            board.innerHTML = '';
+            for (let i = 0; i < 9; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'ttt-cell';
+                cell.onclick = () => handleTTTClick(i, cell);
+                board.appendChild(cell);
+            }
+        }
+
+        function handleTTTClick(idx, cell) {
+            if (!tttActive || tttState[idx] !== '') return;
+            tttState[idx] = tttTurn;
+            cell.textContent = tttTurn;
+            cell.classList.add(tttTurn.toLowerCase());
+
+            const wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+            if (wins.some(w => w.every(i => tttState[i] === tttTurn))) {
+                document.getElementById('ttt-status').textContent = `🎉 Player ${tttTurn} Wins!`;
+                tttActive = false;
+                return;
+            }
+            if (!tttState.includes('')) {
+                document.getElementById('ttt-status').textContent = "🤝 It's a Draw!";
+                tttActive = false;
+                return;
+            }
+            tttTurn = tttTurn === 'X' ? 'O' : 'X';
+            document.getElementById('ttt-status').textContent = `Player ${tttTurn}'s Turn`;
+        }
+
+        /* ================= 2. 4 IN A ROW ================= */
+        const C4_ROWS = 6, C4_COLS = 7;
+        let c4Grid = [];
+        let c4Turn = 'red';
+        let c4Active = true;
+
+        function initC4() {
+            c4Grid = Array.from({ length: C4_ROWS }, () => Array(C4_COLS).fill(null));
+            c4Turn = 'red';
+            c4Active = true;
+            document.getElementById('c4-status').textContent = "Red Player's Turn";
+            renderC4();
+        }
+
+        function renderC4() {
+            const board = document.getElementById('c4-board');
+            board.innerHTML = '';
+            for (let r = 0; r < C4_ROWS; r++) {
+                for (let c = 0; c < C4_COLS; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'c4-cell';
+                    if (c4Grid[r][c]) cell.classList.add(c4Grid[r][c]);
+                    cell.onclick = () => dropC4(c);
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function dropC4(col) {
+            if (!c4Active) return;
+            for (let r = C4_ROWS - 1; r >= 0; r--) {
+                if (!c4Grid[r][col]) {
+                    c4Grid[r][col] = c4Turn;
+                    renderC4();
+                    if (checkC4Win(r, col)) {
+                        document.getElementById('c4-status').textContent = `🎉 ${c4Turn.toUpperCase()} Player Wins!`;
+                        c4Active = false;
+                        return;
+                    }
+                    if (c4Grid.every(row => row.every(cell => cell !== null))) {
+                        document.getElementById('c4-status').textContent = "🤝 It's a Draw!";
+                        c4Active = false;
+                        return;
+                    }
+                    c4Turn = c4Turn === 'red' ? 'yellow' : 'red';
+                    document.getElementById('c4-status').textContent = `${c4Turn === 'red' ? 'Red' : 'Yellow'} Player's Turn`;
+                    return;
+                }
+            }
+        }
+
+        function checkC4Win(r, c) {
+            const dirs = [[0,1],[1,0],[1,1],[1,-1]];
+            for (let [dr, dc] of dirs) {
+                let count = 1;
+                for (let s of [1, -1]) {
+                    let nr = r + dr * s, nc = c + dc * s;
+                    while (nr >= 0 && nr < C4_ROWS && nc >= 0 && nc < C4_COLS && c4Grid[nr][nc] === c4Turn) {
+                        count++;
+                        nr += dr * s;
+                        nc += dc * s;
+                    }
+                }
+                if (count >= 4) return true;
+            }
+            return false;
+        }
+
+        /* ================= 3. SNAKE & LADDER ================= */
+        let slPos = [1, 1];
+        let slTurn = 0; // 0 = Blue, 1 = Pink
+        let slActive = true;
+        const ladders = { 4: 14, 9: 31, 20: 38, 28: 84, 40: 59, 51: 67, 63: 81, 71: 91 };
+        const snakes = { 17: 7, 54: 34, 62: 19, 64: 60, 87: 24, 93: 73, 95: 75, 99: 78 };
+
+        function initSL() {
+            slPos = [1, 1];
+            slTurn = 0;
+            slActive = true;
+            document.getElementById('sl-dice').textContent = '🎲';
+            document.getElementById('sl-status').textContent = "Blue (P1) Turn - Roll the Dice!";
+            renderSL();
+        }
+
+        function renderSL() {
+            const board = document.getElementById('sl-board');
+            board.innerHTML = '';
+            for (let row = 9; row >= 0; row--) {
+                for (let col = 0; col < 10; col++) {
+                    const actualCol = row % 2 === 0 ? col : 9 - col;
+                    const num = row * 10 + actualCol + 1;
+                    const cell = document.createElement('div');
+                    cell.className = 'sl-cell';
+                    
+                    let specialText = '';
+                    if (ladders[num]) {
+                        cell.classList.add('ladder');
+                        specialText = `🪜→${ladders[num]}`;
+                    } else if (snakes[num]) {
+                        cell.classList.add('snake');
+                        specialText = `🐍→${snakes[num]}`;
+                    }
+
+                    cell.innerHTML = `<span>${num}</span><span class="sl-special">${specialText}</span><div class="sl-tokens" id="sl-tok-${num}"></div>`;
+                    board.appendChild(cell);
+                }
+            }
+            updateSLTokens();
+        }
+
+        function updateSLTokens() {
+            document.querySelectorAll('.sl-tokens').forEach(el => el.innerHTML = '');
+            const t1 = document.createElement('div'); t1.className = 'token p1';
+            const t2 = document.createElement('div'); t2.className = 'token p2';
+            document.getElementById(`sl-tok-${slPos[0]}`).appendChild(t1);
+            document.getElementById(`sl-tok-${slPos[1]}`).appendChild(t2);
+        }
+
+        function rollSLDice() {
+            if (!slActive) return;
+            const diceFaces = ['⚀','⚁','⚂','⚃','⚄','⚅'];
+            const roll = Math.floor(Math.random() * 6) + 1;
+            document.getElementById('sl-dice').textContent = diceFaces[roll - 1];
+            
+            const pName = slTurn === 0 ? 'Blue (P1)' : 'Pink (P2)';
+            let nextPos = slPos[slTurn] + roll;
+            let msg = `${pName} rolled ${roll}. `;
+
+            if (nextPos <= 100) {
+                slPos[slTurn] = nextPos;
+                if (ladders[nextPos]) {
+                    slPos[slTurn] = ladders[nextPos];
+                    msg += `🪜 Climbed ladder to ${slPos[slTurn]}! `;
+                } else if (snakes[nextPos]) {
+                    slPos[slTurn] = snakes[nextPos];
+                    msg += `🐍 Bitten by snake! Down to ${slPos[slTurn]}. `;
+                }
+            } else {
+                msg += `Need exact roll to reach 100. `;
+            }
+
+            updateSLTokens();
+
+            if (slPos[slTurn] === 100) {
+                document.getElementById('sl-status').textContent = `🎉 ${pName} Wins the Game!`;
+                slActive = false;
+                return;
+            }
+
+            slTurn = 1 - slTurn;
+            const nextName = slTurn === 0 ? 'Blue (P1)' : 'Pink (P2)';
+            document.getElementById('sl-status').textContent = msg + `${nextName}'s Turn`;
+        }
+
+        /* ================= 4. CHESS ================= */
+        const initialChessBoard = [
+            ['r','n','b','q','k','b','n','r'],
+            ['p','p','p','p','p','p','p','p'],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['','','','','','','',''],
+            ['P','P','P','P','P','P','P','P'],
+            ['R','N','B','Q','K','B','N','R']
+        ];
+        const pieceSymbols = {
+            'K':'♔','Q':'♕','R':'♖','B':'♗','N':'♘','P':'♙',
+            'k':'♚','q':'♛','r':'♜','b':'♝','n':'♞','p':'♟'
+        };
+        let chessGrid = [];
+        let chessTurn = 'white';
+        let selectedSq = null;
+        let chessActive = true;
+
+        function initChess() {
+            chessGrid = initialChessBoard.map(row => [...row]);
+            chessTurn = 'white';
+            selectedSq = null;
+            chessActive = true;
+            document.getElementById('chess-status').textContent = "White's Turn";
+            renderChess();
+        }
+
+        function isWhitePiece(p) { return p !== '' && p === p.toUpperCase(); }
+        function isBlackPiece(p) { return p !== '' && p === p.toLowerCase(); }
+
+        function renderChess() {
+            const board = document.getElementById('chess-board');
+            board.innerHTML = '';
+            const validMoves = selectedSq ? getValidChessMoves(selectedSq.r, selectedSq.c) : [];
+
+            for (let r = 0; r < 8; r++) {
+                for (let c = 0; c < 8; c++) {
+                    const cell = document.createElement('div');
+                    cell.className = `chess-cell ${(r + c) % 2 === 0 ? 'light' : 'dark'}`;
+                    if (selectedSq && selectedSq.r === r && selectedSq.c === c) cell.classList.add('selected');
+                    if (validMoves.some(m => m.r === r && m.c === c)) cell.classList.add('valid-move');
+
+                    const piece = chessGrid[r][c];
+                    if (piece) {
+                        const span = document.createElement('span');
+                        span.textContent = pieceSymbols[piece];
+                        span.className = isWhitePiece(piece) ? 'piece-white' : 'piece-black';
+                        cell.appendChild(span);
+                    }
+                    cell.onclick = () => handleChessClick(r, c);
+                    board.appendChild(cell);
+                }
+            }
+        }
+
+        function handleChessClick(r, c) {
+            if (!chessActive) return;
+            const piece = chessGrid[r][c];
+            const isOwnPiece = chessTurn === 'white' ? isWhitePiece(piece) : isBlackPiece(piece);
+
+            if (selectedSq) {
+                const moves = getValidChessMoves(selectedSq.r, selectedSq.c);
+                const move = moves.find(m => m.r === r && m.c === c);
+                if (move) {
+                    const target = chessGrid[r][c];
+                    chessGrid[r][c] = chessGrid[selectedSq.r][selectedSq.c];
+                    chessGrid[selectedSq.r][selectedSq.c] = '';
+                    
+                    // Pawn promotion
+                    if (chessGrid[r][c] === 'P' && r === 0) chessGrid[r][c] = 'Q';
+                    if (chessGrid[r][c] === 'p' && r === 7) chessGrid[r][c] = 'q';
+
+                    selectedSq = null;
+                    if (target.toLowerCase() === 'k') {
+                        renderChess();
+                        document.getElementById('chess-status').textContent = `🎉 ${chessTurn.toUpperCase()} Wins by Capturing the King!`;
+                        chessActive = false;
+                        return;
+                    }
+                    chessTurn = chessTurn === 'white' ? 'black' : 'white';
+                    document.getElementById('chess-status').textContent = `${chessTurn === 'white' ? 'White' : 'Black'}'s Turn`;
+                    renderChess();
+                    return;
+                }
+            }
+
+            if (isOwnPiece) {
+                selectedSq = { r, c };
+            } else {
+                selectedSq = null;
+            }
+            renderChess();
+        }
+
+        function getValidChessMoves(r, c) {
+            const p = chessGrid[r][c];
+            if (!p) return [];
+            const white = isWhitePiece(p);
+            const type = p.toLowerCase();
+            const moves = [];
+
+            const addIfValid = (nr, nc) => {
+                if (nr < 0 || nr > 7 || nc < 0 || nc > 7) return false;
+                const target = chessGrid[nr][nc];
+                if (!target) { moves.push({ r: nr, c: nc }); return true; }
+                if (white ? isBlackPiece(target) : isWhitePiece(target)) { moves.push({ r: nr, c: nc }); }
+                return false;
+            };
+
+            if (type === 'p') {
+                const dir = white ? -1 : 1;
+                const startRow = white ? 6 : 1;
+                if (r + dir >= 0 && r + dir <= 7 && !chessGrid[r + dir][c]) {
+                    moves.push({ r: r + dir, c });
+                    if (r === startRow && !chessGrid[r + 2 * dir][c]) moves.push({ r: r + 2 * dir, c });
+                }
+                for (let dc of [-1, 1]) {
+                    if (r + dir >= 0 && r + dir <= 7 && c + dc >= 0 && c + dc <= 7) {
+                        const t = chessGrid[r + dir][c + dc];
+                        if (t && (white ? isBlackPiece(t) : isWhitePiece(t))) moves.push({ r: r + dir, c: c + dc });
+                    }
+                }
+            } else if (type === 'n') {
+                [[-2,-1],[-2,1],[-1,-2],[-1,2],[1,-2],[1,2],[2,-1],[2,1]].forEach(([dr, dc]) => addIfValid(r + dr, c + dc));
+            } else if (type === 'k') {
+                for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) if (dr || dc) addIfValid(r + dr, c + dc);
+            } else {
+                const dirs = [];
+                if (type === 'r' || type === 'q') dirs.push([1,0],[-1,0],[0,1],[0,-1]);
+                if (type === 'b' || type === 'q') dirs.push([1,1],[1,-1],[-1,1],[-1,-1]);
+                for (let [dr, dc] of dirs) {
+                    let nr = r + dr, nc = c + dc;
+                    while (addIfValid(nr, nc)) { nr += dr; nc += dc; }
+                }
+            }
+            return moves;
+        }
+
+        /* ================= 5. DOTS AND BOXES ================= */
+        const DAB_SIZE = 3; // 3x3 boxes
+        let hLines = [], vLines = [], boxes = [];
+        let dabTurn = 1; // 1 = Blue, 2 = Pink
+        let dabScores = [0, 0];
+
+        function initDAB() {
+            hLines = Array.from({ length: DAB_SIZE + 1 }, () => Array(DAB_SIZE).fill(0));
+            vLines = Array.from({ length: DAB_SIZE }, () => Array(DAB_SIZE + 1).fill(0));
+            boxes = Array.from({ length: DAB_SIZE }, () => Array(DAB_SIZE).fill(0));
+            dabTurn = 1;
+            dabScores = [0, 0];
+            updateDABStatus();
+            renderDAB();
+        }
+
+        function updateDABStatus() {
+            const total = dabScores[0] + dabScores[1];
+            if (total === DAB_SIZE * DAB_SIZE) {
+                const winner = dabScores[0] > dabScores[1] ? 'Blue (P1) Wins!' : dabScores[1] > dabScores[0] ? 'Pink (P2) Wins!' : "It's a Tie!";
+                document.getElementById('dab-status').textContent = `🎉 ${winner} (${dabScores[0]} - ${dabScores[1]})`;
+            } else {
+                document.getElementById('dab-status').textContent = `Blue: ${dabScores[0]} | Pink: ${dabScores[1]} — ${dabTurn === 1 ? 'Blue' : 'Pink'}'s Turn`;
+            }
+        }
+
+        function renderDAB() {
+            const board = document.getElementById('dab-board');
+            board.innerHTML = '';
+            for (let r = 0; r < DAB_SIZE * 2 + 1; r++) {
+                for (let c = 0; c < DAB_SIZE * 2 + 1; c++) {
+                    const el = document.createElement('div');
+                    if (r % 2 === 0 && c % 2 === 0) {
+                        el.className = 'dab-dot';
+                    } else if (r % 2 === 0 && c % 2 === 1) {
+                        const hr = r / 2, hc = (c - 1) / 2;
+                        el.className = 'dab-hline' + (hLines[hr][hc] ? ` dab-line-p${hLines[hr][hc]}` : '');
+                        el.onclick = () => clickDABLine('h', hr, hc);
+                    } else if (r % 2 === 1 && c % 2 === 0) {
+                        const vr = (r - 1) / 2, vc = c / 2;
+                        el.className = 'dab-vline' + (vLines[vr][vc] ? ` dab-line-p${vLines[vr][vc]}` : '');
+                        el.onclick = () => clickDABLine('v', vr, vc);
+                    } else {
+                        const br = (r - 1) / 2, bc = (c - 1) / 2;
+                        el.className = 'dab-box' + (boxes[br][bc] ? ` p${boxes[br][bc]}` : '');
+                        el.textContent = boxes[br][bc] === 1 ? 'P1' : boxes[br][bc] === 2 ? 'P2' : '';
+                    }
+                    board.appendChild(el);
+                }
+            }
+        }
+
+        function clickDABLine(type, r, c) {
+            if (type === 'h') {
+                if (hLines[r][c]) return;
+                hLines[r][c] = dabTurn;
+            } else {
+                if (vLines[r][c]) return;
+                vLines[r][c] = dabTurn;
+            }
+
+            let scored = false;
+            for (let br = 0; br < DAB_SIZE; br++) {
+                for (let bc = 0; bc < DAB_SIZE; bc++) {
+                    if (!boxes[br][bc] && hLines[br][bc] && hLines[br + 1][bc] && vLines[br][bc] && vLines[br][bc + 1]) {
+                        boxes[br][bc] = dabTurn;
+                        dabScores[dabTurn - 1]++;
+                        scored = true;
+                    }
+                }
+            }
+
+            if (!scored) dabTurn = dabTurn === 1 ? 2 : 1;
+            renderDAB();
+            updateDABStatus();
+        }
+
+        /* ================= 6. MEMORY GAME ================= */
+        const memEmojis = ['🚀', '🎮', '💎', '🔥', '⚡', '👑', '🐉', '🎯'];
+        let memCards = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let memMoves = 0;
+        let memLock = false;
+
+        function initMem() {
+            memCards = [...memEmojis, ...memEmojis].sort(() => Math.random() - 0.5);
+            flippedCards = [];
+            matchedPairs = 0;
+            memMoves = 0;
+            memLock = false;
+            document.getElementById('mem-status').textContent = `Moves: 0 | Pairs Found: 0/8`;
+            const board = document.getElementById('mem-board');
+            board.innerHTML = '';
+
+            memCards.forEach((emoji, idx) => {
+                const card = document.createElement('div');
+                card.className = 'mem-card';
+                card.innerHTML = `<span>${emoji}</span>`;
+                card.onclick = () => flipMemCard(idx, card);
+                board.appendChild(card);
+            });
+        }
+
+        function flipMemCard(idx, cardEl) {
+            if (memLock || cardEl.classList.contains('flipped') || cardEl.classList.contains('matched')) return;
+            cardEl.classList.add('flipped');
+            flippedCards.push({ idx, el: cardEl, emoji: memCards[idx] });
+
+            if (flippedCards.length === 2) {
+                memMoves++;
+                memLock = true;
+                const [c1, c2] = flippedCards;
+                if (c1.emoji === c2.emoji) {
+                    c1.el.classList.add('matched');
+                    c2.el.classList.add('matched');
+                    matchedPairs++;
+                    flippedCards = [];
+                    memLock = false;
+                    document.getElementById('mem-status').textContent = matchedPairs === 8
+                        ? `🎉 You Won in ${memMoves} Moves!`
+                        : `Moves: ${memMoves} | Pairs Found: ${matchedPairs}/8`;
+                } else {
+                    document.getElementById('mem-status').textContent = `Moves: ${memMoves} | Pairs Found: ${matchedPairs}/8`;
+                    setTimeout(() => {
+                        c1.el.classList.remove('flipped');
+                        c2.el.classList.remove('flipped');
+                        flippedCards = [];
+                        memLock = false;
+                    }, 800);
+                }
+            }
+        }
+    </script>
+</body>
+</html>
